@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muelario · Demostración de KiboCode</title>
+  <meta name="description" content="Demostración de KiboCode: la web de una clínica dental con servicios, precios y citas en línea.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#c9ebe7">
+  <link rel="icon" href="/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/estilo.css">
+</head>
+<body>
+  <a class="salto" href="#contenido">Ir al contenido</a>
+  <p class="aviso">Clínica ficticia, creada por <a href="https://www.kibocode.lat">KiboCode</a> como demostración. Las citas no son reales.</p>
+  <header class="cabeza">
+    <a class="marca" href="/"><img src="/icono.svg" alt="" width="34" height="34">Muelario</a>
+    <nav aria-label="Principal"><a href="#servicios">Servicios</a><a href="#equipo">Equipo</a><a class="boton chico" href="#cita">Pedir cita</a></nav>
+  </header>
+  <main id="contenido">
+    <section class="portada">
+      <div class="portada-texto">
+        <h1>Ir al odontólogo, sin llamar a nadie.</h1>
+        <p>Mira las horas libres, elige la tuya y sigue con tu día.</p>
+        <div class="pronto">
+          <h2 id="pronto-titulo">Lo más pronto para una valoración</h2>
+          <div id="pronto"></div>
+        </div>
+      </div>
+      <svg class="crema" viewBox="0 0 760 640" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+        <g fill="none" stroke-linecap="round" id="tira"></g>
+        <!-- Dibujado hacia abajo; la boquilla queda en 0,0 -->
+        <g transform="translate(556 318) rotate(24)">
+          <rect x="-46" y="-52" width="92" height="56" rx="8" fill="#fff"/>
+          <path d="M-44-44H44M-44-30H44M-44-16H44" stroke="#c9ebe7" stroke-width="5"/>
+          <path d="M-60-50h120c30-26 44-46 46-74l10-164H-116l10 164c2 28 16 48 46 74z" fill="#0f7f77"/>
+          <path d="M-113-236H113l3-52H-116z" fill="#0a5f59"/><path d="M-122-312h244v26h-244z" fill="#0b3b3a"/>
+          <path d="M-110-186H110l-2 34H-108z" fill="#e8394c"/>
+          <path transform="translate(-34 -142) scale(1.05)" d="M20 12c-8 0-11 7-9 15 2 7 4 8 5 15 1 6 2 11 6 11 5 0 4-14 10-14s5 14 10 14c4 0 5-5 6-11 1-7 3-8 5-15 2-8-1-15-9-15-5 0-7 3-12 3s-7-3-12-3z" fill="#fff"/>
+        </g>
+      </svg>
+    </section>
+
+    <section class="servicios" id="servicios">
+      <h2>Servicios y precios</h2>
+      <ul id="lista-servicios"></ul>
+    </section>
+
+    <section class="equipo" id="equipo">
+      <h2>Quién te atiende</h2>
+      <ul id="lista-equipo"></ul>
+    </section>
+
+    <section class="cita" id="cita">
+      <h2>Pide tu cita</h2>
+      <form id="formulario" novalidate>
+        <div class="paso dos">
+          <div><label for="servicio">Servicio</label><select id="servicio"></select></div>
+          <fieldset><legend>Con quién</legend><div id="pro" class="opciones"></div></fieldset>
+        </div>
+        <div class="paso">
+          <div class="dias-cabeza"><h3 id="dias-titulo">Qué día</h3><div><button type="button" class="flecha" id="antes" aria-label="Días anteriores">←</button><button type="button" class="flecha" id="despues" aria-label="Días siguientes">→</button></div></div>
+          <div id="dias" role="group" aria-labelledby="dias-titulo"></div>
+        </div>
+        <div class="paso"><h3>A qué hora</h3><div id="horas" aria-live="polite"></div></div>
+        <div class="paso dos">
+          <div><label for="nombre">Tu nombre</label><input id="nombre" autocomplete="name" maxlength="60"></div>
+          <div><label for="nota">Algo que debamos saber <small>(opcional, sin datos médicos)</small></label><input id="nota" maxlength="160"></div>
+        </div>
+        <div class="cierre"><p id="resumen" aria-live="polite"></p><button class="boton" type="submit">Solicitar cita</button></div>
+        <p class="error" id="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="horario">
+      <h2>Horario</h2>
+      <dl><div><dt>Lunes a viernes</dt><dd>8 a.&nbsp;m. a 12&nbsp;m. y 2 a 6&nbsp;p.&nbsp;m.</dd></div><div><dt>Sábado</dt><dd>8 a. m. a 12 m.</dd></div><div><dt>Domingos y festivos</dt><dd>Cerrado</dd></div></dl>
+    </section>
+  </main>
+  <footer class="pie">
+    <span class="agua kc" aria-hidden="true">KiboCode.</span>
+    <p class="marca">Muelario</p>
+    <p>Esta clínica no existe. Es una muestra de lo que podemos hacer para un negocio como el tuyo.</p>
+    <a class="al-panel" href="/panel.html">Ver la agenda de la clínica</a>
+    <a class="firma" href="https://www.kibocode.lat">
+      <img src="/src/kibocode-mark.svg" alt="" width="44" height="44">
+      <span><small>Un proyecto de</small> <span class="kc">KiboCode<i>.</i></span></span>
+    </a>
+  </footer>
+
+  <dialog id="listo" aria-labelledby="listo-titulo">
+    <h2 id="listo-titulo">Tu hora quedó apartada</h2>
+    <p>En una web real, este mensaje llegaría al WhatsApp de la clínica:</p>
+    <pre id="mensaje" tabindex="0"></pre>
+    <div class="acciones"><a class="boton" href="/panel.html">Ver cómo la recibe la clínica</a><button class="boton claro" type="button" id="cerrar">Cerrar</button></div>
+  </dialog>
+  <script type="module" src="/src/principal.js"></script>
+</body>
+</html>
