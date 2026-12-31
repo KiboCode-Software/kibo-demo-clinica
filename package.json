@@ -11,7 +11,8 @@
   },
   "devDependencies": {
     "@fontsource-variable/figtree": "^6.0.1",
-    "@fontsource-variable/ysabeau": "^6.0.2",
+    "@fontsource/bagel-fat-one": "^6.0.1",
+    "three": "^0.188.0",
     "vite": "^6.4.6"
   }
 }

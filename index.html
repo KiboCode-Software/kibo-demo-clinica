@@ -6,49 +6,47 @@
   <title>Muelario · Demostración de KiboCode</title>
   <meta name="description" content="Demostración de KiboCode: la web de una clínica dental con servicios, precios y citas en línea.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0b2b28">
+  <meta name="theme-color" content="#f8a79b">
   <link rel="icon" href="/icono.svg" type="image/svg+xml">
-  <script src="/entrada.js"></script>
   <link rel="stylesheet" href="/src/estilo.css">
 </head>
 <body class="web">
-  <div class="puertas" aria-hidden="true"><i></i><i></i></div>
   <a class="salto" href="#contenido">Ir al contenido</a>
   <p class="aviso">Clínica ficticia, creada por <a href="https://www.kibocode.lat">KiboCode</a> como demostración. Las citas no son reales.</p>
-  <header class="cabeza sobre-foto">
+  <header class="cabeza arriba">
     <a class="marca" href="/"><img src="/icono.svg" alt="" width="34" height="34">Muelario</a>
     <nav aria-label="Principal"><a href="#servicios">Servicios</a><a href="#equipo">Equipo</a><a class="boton chico" href="#cita">Pedir cita</a></nav>
   </header>
   <main id="contenido">
     <section class="portada">
-      <picture class="portada-foto">
-        <source media="(max-width: 860px)" srcset="/src/fotos/portada-movil.webp">
-        <img src="/src/fotos/portada.webp" alt="" width="2000" height="1334" fetchpriority="high">
-      </picture>
-      <div class="portada-texto">
-        <h1><span><span>Ir al odontólogo,</span></span> <span><span>sin llamar a nadie.</span></span></h1>
+      <canvas id="boca" aria-hidden="true"></canvas>
+      <h1><span><span>Ir al odontólogo,</span></span> <span><span>sin llamar a nadie.</span></span></h1>
+      <div class="portada-lado">
         <p>Mira las horas libres, elige la tuya y sigue con tu día.</p>
-      </div>
-      <div class="pronto">
-        <h2 id="pronto-titulo">Lo más pronto para una valoración</h2>
-        <div id="pronto"></div>
+        <div class="pronto">
+          <h2 id="pronto-titulo">Lo más pronto para una valoración</h2>
+          <div id="pronto"></div>
+        </div>
       </div>
     </section>
 
     <section class="servicios" id="servicios">
+      <svg class="feston de-encia" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V22C12 69 105 69 117 18C127 65 212 65 223 19C236 84 339 84 352 28C363 81 451 81 462 27C473 67 555 67 566 20C578 77 682 77 695 26C712 83 848 83 865 28C881 64 1010 64 1026 24C1042 78 1168 78 1184 23C1196 66 1288 66 1300 23C1314 64 1426 64 1440 29V0Z"/></svg>
       <h2>Servicios y precios</h2>
       <div class="vitrina">
-        <div class="marco" id="marco" aria-hidden="true"></div>
+        <div class="marco" id="marco"><canvas id="tratamiento" role="img" aria-label="Una boca que enseña el servicio elegido"></canvas></div>
         <ul id="lista-servicios"></ul>
       </div>
     </section>
 
     <section class="equipo" id="equipo">
+      <svg class="feston de-blanco" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V22C18 76 160 76 178 22C193 66 314 66 330 20C343 82 447 82 460 17C478 63 624 63 642 25C657 69 780 69 795 23C813 73 957 73 975 21C993 86 1134 86 1152 19C1167 72 1285 72 1300 19C1314 77 1426 77 1440 20V0Z"/></svg>
       <h2>Quién te atiende</h2>
       <ul id="lista-equipo"></ul>
     </section>
 
     <section class="cita" id="cita">
+      <svg class="feston de-agua" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V22C11 66 103 66 114 22C129 63 242 63 256 26C268 84 357 84 368 29C381 80 484 80 497 29C512 62 635 62 650 20C660 85 737 85 747 27C756 72 831 72 840 29C851 77 935 77 945 27C960 69 1074 69 1089 19C1102 73 1208 73 1222 18C1232 71 1317 71 1327 29C1339 70 1429 70 1440 16V0Z"/></svg>
       <h2>Pide tu cita</h2>
       <form id="formulario" novalidate>
         <div class="pasos">
@@ -71,20 +69,19 @@
           <p class="oculto" id="resumen" aria-live="polite"></p>
           <div id="boleta" aria-hidden="true"></div>
           <p class="error" id="error" role="alert"></p>
-          <button class="boton metal" type="submit">Solicitar cita</button>
+          <button class="boton" type="submit">Solicitar cita</button>
         </div>
       </form>
     </section>
 
     <section class="horario">
-      <img src="/src/fotos/horario.webp" alt="" width="1200" height="1000" loading="lazy">
-      <div class="horario-texto">
+      <svg class="feston de-blanco" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V22C12 63 105 63 117 18C130 78 233 78 246 18C264 63 411 63 429 23C444 68 561 68 575 30C589 65 701 65 715 23C727 81 824 81 836 22C857 86 1018 86 1038 23C1053 68 1175 68 1190 22C1203 63 1308 63 1322 22C1333 68 1428 68 1440 28V0Z"/></svg>
       <h2>Horario</h2>
       <dl id="horario"><div><dt>Lunes a viernes</dt><dd>8 a.&nbsp;m. a 12&nbsp;m. y 2 a 6&nbsp;p.&nbsp;m.</dd></div><div><dt>Sábado</dt><dd>8 a.&nbsp;m. a 12&nbsp;m.</dd></div><div><dt>Domingos y festivos</dt><dd>Cerrado</dd></div></dl>
-      </div>
     </section>
   </main>
   <footer class="pie">
+    <svg class="feston de-encia" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V22C17 76 150 76 166 30C180 72 292 72 306 29C316 78 398 78 408 27C420 80 516 80 528 23C540 64 635 64 647 19C659 83 752 83 764 29C775 84 870 84 882 21C899 78 1034 78 1051 27C1062 77 1151 77 1162 27C1173 75 1256 75 1266 25C1284 78 1423 78 1440 20V0Z"/></svg>
     <span class="agua kc" aria-hidden="true">KiboCode.</span>
     <p class="marca">Muelario</p>
     <p>Esta clínica no existe. Es una muestra de lo que podemos hacer para un negocio como el tuyo.</p>
@@ -96,7 +93,7 @@
   </footer>
 
   <dialog id="listo" aria-labelledby="listo-titulo">
-    <svg class="sello" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8.5 8.5L45 24"/></svg>
+    <svg class="sello" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 5C10 5 5 14 8 25c2 8 4 10 5 18 1 8 3 16 8 16 6 0 5-17 11-17s5 17 11 17c5 0 7-8 8-16 1-8 3-10 5-18C59 14 54 5 44 5c-5 0-8 3-12 3s-7-3-12-3z"/><path d="M22 24l7 7 13-14"/></svg>
     <h2 id="listo-titulo">Tu hora quedó apartada</h2>
     <p>En una web real, este mensaje llegaría al WhatsApp de la clínica:</p>
     <pre id="mensaje" tabindex="0"></pre>

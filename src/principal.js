@@ -1,7 +1,7 @@
 import { festivos, profesionales, servicios } from './datos.js';
 import { aFecha, ahoraMismo, enPalabras, hora, masPronto, mensaje, opciones, pesos, profesional, servicio, sumar } from './citas.js';
 import { alCambiar, guardar, leer } from './memoria.js';
-import { brillo, encabezado, revelar, vitrina } from './efectos.js';
+import { encabezado, revelar, vitrina } from './efectos.js';
 
 const $ = (id) => document.getElementById(id);
 const POR_VISTA = 7;
@@ -10,11 +10,9 @@ const r = { servicio: 'valoracion', pro: '', dia: '', inicio: null, con: '', des
 const precio = (s) => `${s.desde ? 'Desde ' : ''}${pesos(s.precio)}`;
 const duracion = (m) => (m < 60 ? `${m} min` : m === 60 ? '1 hora' : `1 h ${m - 60} min`);
 
-const fotos = import.meta.glob('./fotos/*.webp', { eager: true, query: '?url', import: 'default' });
-$('marco').innerHTML = servicios.map((s, i) => `<img src="${fotos[`./fotos/${s.id}.webp`]}" alt="" width="880" height="1040" loading="lazy" data-foto="${s.id}" class="${i ? '' : 'actual'}">`).join('');
-
 $('lista-servicios').innerHTML = servicios.map((s, i) => `<li data-id="${s.id}" class="${i ? '' : 'activa'}"><div><h3>${s.nombre}</h3><p>${s.detalle}</p></div><p class="dura"><span class="bloques" aria-hidden="true">${'<i></i>'.repeat(s.dura / 30)}</span>${duracion(s.dura)}</p><b>${precio(s)}</b><a class="boton claro chico" href="#cita" data-servicio="${s.id}" aria-label="Pedir cita: ${s.nombre}">Pedir cita</a></li>`).join('');
-$('lista-equipo').innerHTML = profesionales.map((p) => `<li><div class="placa"><i></i><i></i><i></i><i></i><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 12c-8 0-11 7-9 15 2 7 4 8 5 15 1 6 2 11 6 11 5 0 4-14 10-14s5 14 10 14c4 0 5-5 6-11 1-7 3-8 5-15 2-8-1-15-9-15-5 0-7 3-12 3s-7-3-12-3z"/></svg><h3>${p.nombre}</h3><p>${p.hace}</p></div><p class="cuando">${p.cuando}</p></li>`).join('');
+const retratos = import.meta.glob('./dientes/*.webp', { eager: true, query: '?url', import: 'default' });
+$('lista-equipo').innerHTML = profesionales.map((p) => `<li><img src="${retratos[`./dientes/${p.id}.webp`]}" alt="" width="640" height="720" loading="lazy"><h3>${p.nombre}</h3><p>${p.hace}</p><p class="cuando">${p.cuando}</p></li>`).join('');
 $('servicio').innerHTML = servicios.map((s) => `<option value="${s.id}">${s.nombre} (${duracion(s.dura)}, ${precio(s).toLowerCase()})</option>`).join('');
 
 const cerca = (dia, hoy) => (dia === hoy ? 'Hoy' : dia === sumar(hoy, 1) ? 'Mañana' : enPalabras(dia));
@@ -152,6 +150,12 @@ const semana = aFecha(hoy).getDay();
 $('horario').children[festivos.includes(hoy) || semana === 0 ? 2 : semana === 6 ? 1 : 0].classList.add('hoy');
 
 encabezado(document.querySelector('.cabeza'));
-vitrina($('lista-servicios'), $('marco'));
-brillo(document.querySelectorAll('.placa'));
-revelar('main h2:not(.portada h2), .marco, #lista-servicios li, #lista-equipo li, .paso, .cierre, .horario > img, #horario > div');
+revelar('main h2:not(.portada h2), #lista-equipo li, .paso, .cierre, #horario > div');
+
+// La boca en 3D llega después: la página ya se lee y se usa sin ella.
+const tratamiento = vitrina($('lista-servicios'), servicios[0].id);
+import('./boca.js').then(({ crearBoca }) => {
+  crearBoca($('boca'));
+  const boca = crearBoca($('tratamiento'), { modo: 'tratamiento' });
+  tratamiento((id) => boca.mostrar(id));
+}).catch(() => document.body.classList.add('sin-3d')); // sin WebGL queda una imagen fija
