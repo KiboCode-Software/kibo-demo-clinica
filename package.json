@@ -11,7 +11,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/figtree": "^6.0.1",
-    "@fontsource-variable/gabarito": "^6.0.1",
+    "@fontsource-variable/ysabeau": "^6.0.2",
     "vite": "^6.4.6"
   }
 }

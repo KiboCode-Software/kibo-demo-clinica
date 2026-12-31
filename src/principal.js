@@ -1,6 +1,7 @@
-import { profesionales, servicios } from './datos.js';
+import { festivos, profesionales, servicios } from './datos.js';
 import { aFecha, ahoraMismo, enPalabras, hora, masPronto, mensaje, opciones, pesos, profesional, servicio, sumar } from './citas.js';
 import { alCambiar, guardar, leer } from './memoria.js';
+import { brillo, encabezado, revelar, vitrina } from './efectos.js';
 
 const $ = (id) => document.getElementById(id);
 const POR_VISTA = 7;
@@ -9,11 +10,11 @@ const r = { servicio: 'valoracion', pro: '', dia: '', inicio: null, con: '', des
 const precio = (s) => `${s.desde ? 'Desde ' : ''}${pesos(s.precio)}`;
 const duracion = (m) => (m < 60 ? `${m} min` : m === 60 ? '1 hora' : `1 h ${m - 60} min`);
 
-// La crema de la portada: la misma curva con cuatro grosores da las rayas.
-$('tira').innerHTML = [['#0f7f77', 104], ['#fff', 92], ['#e8394c', 62], ['#fff', 30], ['#3cc4b8', 12]].map(([c, w]) => `<path d="M548 326C500 430 440 556 300 540C170 524 210 400 84 392" stroke="${c}" stroke-width="${w}"/>`).join('');
+const fotos = import.meta.glob('./fotos/*.webp', { eager: true, query: '?url', import: 'default' });
+$('marco').innerHTML = servicios.map((s, i) => `<img src="${fotos[`./fotos/${s.id}.webp`]}" alt="" width="880" height="1040" loading="lazy" data-foto="${s.id}" class="${i ? '' : 'actual'}">`).join('');
 
-$('lista-servicios').innerHTML = servicios.map((s) => `<li><div><h3>${s.nombre}</h3><p>${s.detalle}</p></div><p class="dura"><span class="bloques" aria-hidden="true">${'<i></i>'.repeat(s.dura / 30)}</span>${duracion(s.dura)}</p><b>${precio(s)}</b><a class="boton claro chico" href="#cita" data-servicio="${s.id}" aria-label="Pedir cita: ${s.nombre}">Pedir cita</a></li>`).join('');
-$('lista-equipo').innerHTML = profesionales.map((p) => `<li><svg viewBox="0 0 120 132" aria-hidden="true"><path d="M30 6C10 6 2 24 7 46c4 18 9 21 12 40 3 17 5 40 16 40 14 0 9-40 25-40s11 40 25 40c11 0 13-23 16-40 3-19 8-22 12-40 5-22-3-40-23-40-13 0-18 8-30 8S43 6 30 6z"/><text x="60" y="64" text-anchor="middle">${p.iniciales}</text></svg><h3>${p.nombre}</h3><p>${p.hace}</p><p class="cuando">${p.cuando}</p></li>`).join('');
+$('lista-servicios').innerHTML = servicios.map((s, i) => `<li data-id="${s.id}" class="${i ? '' : 'activa'}"><div><h3>${s.nombre}</h3><p>${s.detalle}</p></div><p class="dura"><span class="bloques" aria-hidden="true">${'<i></i>'.repeat(s.dura / 30)}</span>${duracion(s.dura)}</p><b>${precio(s)}</b><a class="boton claro chico" href="#cita" data-servicio="${s.id}" aria-label="Pedir cita: ${s.nombre}">Pedir cita</a></li>`).join('');
+$('lista-equipo').innerHTML = profesionales.map((p) => `<li><div class="placa"><i></i><i></i><i></i><i></i><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 12c-8 0-11 7-9 15 2 7 4 8 5 15 1 6 2 11 6 11 5 0 4-14 10-14s5 14 10 14c4 0 5-5 6-11 1-7 3-8 5-15 2-8-1-15-9-15-5 0-7 3-12 3s-7-3-12-3z"/></svg><h3>${p.nombre}</h3><p>${p.hace}</p></div><p class="cuando">${p.cuando}</p></li>`).join('');
 $('servicio').innerHTML = servicios.map((s) => `<option value="${s.id}">${s.nombre} (${duracion(s.dura)}, ${precio(s).toLowerCase()})</option>`).join('');
 
 const cerca = (dia, hoy) => (dia === hoy ? 'Hoy' : dia === sumar(hoy, 1) ? 'Mañana' : enPalabras(dia));
@@ -21,6 +22,29 @@ const pintarPronto = () => {
   const ahora = ahoraMismo();
   $('pronto').innerHTML = masPronto('valoracion', leer(), ahora).map((o) => `<a href="#cita" class="hueco" data-dia="${o.dia}" data-inicio="${o.inicio}" data-con="${o.pro}"><strong>${cerca(o.dia, ahora.dia)}</strong><span>${hora(o.inicio)}, ${profesional(o.pro).corto}</span></a>`).join('');
 };
+
+/** Repite una animación de entrada, solo cuando el contenido de verdad cambió. */
+const claves = {};
+function entrar(id, clave) {
+  if (claves[id] === clave) return;
+  claves[id] = clave;
+  $(id).classList.remove('entra');
+  void $(id).offsetWidth;
+  $(id).classList.add('entra');
+}
+/** La boleta del costado: los mismos datos del resumen, para leerlos de un vistazo. */
+let anterior = [];
+function pintarBoleta(s) {
+  const con = r.inicio !== null ? r.con : r.pro || (s.con.length === 1 ? s.con[0] : '');
+  const filas = [['Servicio', s.nombre], ['Con', con ? profesional(con).corto : 'Quien esté libre'], ['Día', r.dia && enPalabras(r.dia)], ['Hora', r.inicio !== null && hora(r.inicio)]];
+  $('boleta').innerHTML = `<dl>${filas.map(([t, v], i) => `<div><dt>${t}</dt><dd class="${v ? '' : 'falta'} ${anterior.length && v && v !== anterior[i] ? 'cambia' : ''}">${v || 'Por elegir'}</dd></div>`).join('')}</dl><p class="valor"><span>Valor</span><b>${precio(s)}</b></p>`;
+  anterior = filas.map(([, v]) => v);
+  pintarAvance();
+}
+function pintarAvance() {
+  const hechos = [true, !!r.dia, r.inicio !== null, !!$('nombre').value.trim()];
+  document.querySelectorAll('.avance i').forEach((e, i) => e.classList.toggle('hecho', hechos[i]));
+}
 
 function pintar(foco) {
   const estado = leer();
@@ -45,8 +69,12 @@ function pintar(foco) {
   $('horas').innerHTML = r.dia ? grupo('En la mañana', horas.filter((o) => o.inicio < 720)) + grupo('En la tarde', horas.filter((o) => o.inicio >= 720)) : '<p class="vacio">Primero elige un día.</p>';
 
   $('resumen').innerHTML = r.inicio === null ? `${s.nombre}<br><b>${precio(s)}</b>` : `${s.nombre} con ${profesional(r.con).corto}, ${enPalabras(r.dia)} a las ${hora(r.inicio)}<br><b>${precio(s)}</b>`;
+  pintarBoleta(s);
+  entrar('dias', `${r.servicio}|${r.desde}`);
+  entrar('horas', `${r.servicio}|${r.pro}|${r.dia}`);
   pintarPronto();
-  if (foco) document.querySelector(foco)?.focus({ preventScroll: true });
+  const elegido = foco && document.querySelector(foco);
+  if (elegido) { elegido.focus({ preventScroll: true }); elegido.classList.add('recien'); }
 }
 /** Mueve la franja de días para que se vea el elegido, o el primero con cupo. */
 function mostrarDia(dia) {
@@ -66,7 +94,7 @@ $('formulario').addEventListener('change', (e) => {
   if (e.target.id === 'servicio') elegirServicio(e.target.value);
   if (e.target.name === 'pro') { Object.assign(r, { pro: e.target.value, inicio: null }); pintar(`[name=pro][value="${r.pro}"]`); }
 });
-$('nombre').addEventListener('input', () => { $('error').textContent = ''; });
+$('nombre').addEventListener('input', () => { $('error').textContent = ''; pintarAvance(); });
 $('dias').addEventListener('click', (e) => {
   const dia = e.target.closest('[data-dia]')?.dataset.dia;
   if (!dia) return;
@@ -117,3 +145,13 @@ $('formulario').addEventListener('submit', (e) => {
 $('cerrar').addEventListener('click', () => $('listo').close());
 alCambiar(() => pintar());
 elegirServicio(r.servicio);
+
+// Marca en el horario la fila de hoy.
+const hoy = ahoraMismo().dia;
+const semana = aFecha(hoy).getDay();
+$('horario').children[festivos.includes(hoy) || semana === 0 ? 2 : semana === 6 ? 1 : 0].classList.add('hoy');
+
+encabezado(document.querySelector('.cabeza'));
+vitrina($('lista-servicios'), $('marco'));
+brillo(document.querySelectorAll('.placa'));
+revelar('main h2:not(.portada h2), .marco, #lista-servicios li, #lista-equipo li, .paso, .cierre, .horario > img, #horario > div');
