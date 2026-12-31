@@ -47,7 +47,7 @@ export function hacerDiente(clase, w, h, d, semilla, partido) {
     p.setXYZ(i, x * w / 2, y * h / 2, z * d / 2);
     // El cuello es más cálido, el filo más frío.
     const c = suave(-0.75, 0.15, y);
-    color.set([0.86 + 0.14 * c, 0.7 + 0.3 * c, 0.6 + 0.4 * c], i * 3);
+    color.set([0.84 + 0.16 * c, 0.82 + 0.18 * c, 0.8 + 0.2 * c], i * 3);
   }
   g.setAttribute('color', new BufferAttribute(color, 3));
   g.computeVertexNormals();
@@ -78,7 +78,7 @@ export function crearBoca(lienzo, { modo = 'portada' } = {}) {
   sol.shadow.mapSize.set(1024, 1024);
   Object.assign(sol.shadow.camera, { left: -12, right: 12, top: 9, bottom: -9, near: 1, far: 40 });
   sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.05; sol.shadow.radius = 7;
-  escena.add(sol, new HemisphereLight('#ffffff', '#ff9b8f', 0.75));
+  escena.add(sol, new HemisphereLight('#ffffff', portada ? '#a9e2ec' : '#ffb7ae', 0.75));
   const boca = new Group();
   escena.add(boca);
 
@@ -102,7 +102,7 @@ export function crearBoca(lienzo, { modo = 'portada' } = {}) {
       const geo = hacerDiente(clase, w, h, d, seed + 1);
       const roto = !portada && i === 0 && lado > 0;
       if (roto) geo.morphAttributes.position = [hacerDiente(clase, w, h, d, seed + 1, true).attributes.position];
-      const mat = new MeshPhysicalMaterial({ color: '#fff8ec', vertexColors: true, roughness: 0.24, clearcoat: 0.55, clearcoatRoughness: 0.18, sheen: 0.25, sheenColor: new Color('#ffd9c9') });
+      const mat = new MeshPhysicalMaterial({ color: '#fffdf8', vertexColors: true, roughness: 0.24, clearcoat: 0.55, clearcoatRoughness: 0.18, sheen: 0.25, sheenColor: new Color('#e6f6ff') });
       const malla = new Mesh(geo, mat);
       malla.castShadow = malla.receiveShadow = true;
       const eje = new Group();
@@ -149,7 +149,7 @@ export function crearBoca(lienzo, { modo = 'portada' } = {}) {
     g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
     g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3));
     g.setIndex(idx); g.computeVertexNormals();
-    const encia = new Mesh(g, new MeshPhysicalMaterial({ color: '#f47d72', vertexColors: true, roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.35, side: 2, sheen: 0.5, sheenColor: new Color('#ffb3a6') }));
+    const encia = new Mesh(g, new MeshPhysicalMaterial({ color: portada ? '#4fbfd3' : '#f59a94', vertexColors: true, roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.35, side: 2, sheen: 0.5, sheenColor: new Color(portada ? '#c9f4fa' : '#ffc9c0') }));
     encia.receiveShadow = encia.castShadow = true;
     boca.add(encia);
   }
@@ -169,14 +169,14 @@ export function crearBoca(lienzo, { modo = 'portada' } = {}) {
     util.brackets = dientes.map((q) => {
       const g = new Group();
       const caja = con(new Mesh(new CapsuleGeometry(0.13, 0.16, 6, 12), metal), g); caja.rotation.z = Math.PI / 2; caja.scale.set(1.25, 1, 0.8);
-      const liga = con(new Mesh(new TorusGeometry(0.17, 0.045, 10, 24), plastico('#3f86e8')), g); liga.position.z = 0.09;
+      const liga = con(new Mesh(new TorusGeometry(0.17, 0.045, 10, 24), plastico('#1f74e8')), g); liga.position.z = 0.09;
       g.position.set(0, q.h * 0.2, q.d * 0.47); g.scale.setScalar(0); q.malla.add(g); return g;
     });
     util.alambre = new Mesh(new TubeGeometry(frente(0.54, 0.6), 220, 0.035, 8), metal);
     util.alambre.geometry.setDrawRange(0, 0); boca.add(util.alambre);
     // Limpieza: cepillo y espuma
     const cepillo = util.cepillo = new Group();
-    const mango = con(new Mesh(new CapsuleGeometry(0.2, 5.4, 10, 20), plastico('#3f86e8')), cepillo); mango.position.set(3.55, 0.45, 0.9); mango.rotation.z = Math.PI / 2 + 0.05; mango.scale.set(1, 1, 0.75);
+    const mango = con(new Mesh(new CapsuleGeometry(0.2, 5.4, 10, 20), plastico('#1f74e8')), cepillo); mango.position.set(3.55, 0.45, 0.9); mango.rotation.z = Math.PI / 2 + 0.05; mango.scale.set(1, 1, 0.75);
     const cabeza = con(new Mesh(new CapsuleGeometry(0.33, 1, 10, 20), mango.material), cepillo); cabeza.rotation.z = Math.PI / 2; cabeza.position.set(0, 0.35, 0.9); cabeza.scale.set(1, 1, 0.5);
     const cerda = new InstancedMesh(new CylinderGeometry(0.075, 0.062, 0.62, 8), plastico('#fff', { clearcoat: 0 }), 27);
     const m4 = new Matrix4(); const giro = new Matrix4().makeRotationX(Math.PI / 2);
@@ -226,7 +226,7 @@ export function crearBoca(lienzo, { modo = 'portada' } = {}) {
 
   let actual = portada ? '' : 'valoracion'; let desde = 0; let reloj = 0;
   const cuanto = { cepillo: 0, espejo: 0, espuma: 0, brackets: 0, alambre: 0, torcido: 0, nino: 0, partido: 0, gota: 0 };
-  const blanco = new Color('#fffaf1'); const manchado = new Color('#e8bd6a'); const v = new Vector3(); const o3 = new Object3D();
+  const blanco = new Color('#fffdf9'); const manchado = new Color('#e8bd6a'); const v = new Vector3(); const o3 = new Object3D();
 
   function cuadro(dt) {
     reloj += dt;

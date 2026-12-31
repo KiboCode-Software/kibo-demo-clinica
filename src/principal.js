@@ -1,6 +1,7 @@
 import { festivos, profesionales, servicios } from './datos.js';
 import { aFecha, ahoraMismo, enPalabras, hora, masPronto, mensaje, opciones, pesos, profesional, servicio, sumar } from './citas.js';
 import { alCambiar, guardar, leer } from './memoria.js';
+import { lista } from './lista.js';
 import { encabezado, revelar, vitrina } from './efectos.js';
 
 const $ = (id) => document.getElementById(id);
@@ -11,9 +12,11 @@ const precio = (s) => `${s.desde ? 'Desde ' : ''}${pesos(s.precio)}`;
 const duracion = (m) => (m < 60 ? `${m} min` : m === 60 ? '1 hora' : `1 h ${m - 60} min`);
 
 $('lista-servicios').innerHTML = servicios.map((s, i) => `<li data-id="${s.id}" class="${i ? '' : 'activa'}"><div><h3>${s.nombre}</h3><p>${s.detalle}</p></div><p class="dura"><span class="bloques" aria-hidden="true">${'<i></i>'.repeat(s.dura / 30)}</span>${duracion(s.dura)}</p><b>${precio(s)}</b><a class="boton claro chico" href="#cita" data-servicio="${s.id}" aria-label="Pedir cita: ${s.nombre}">Pedir cita</a></li>`).join('');
-const retratos = import.meta.glob('./dientes/*.webp', { eager: true, query: '?url', import: 'default' });
-$('lista-equipo').innerHTML = profesionales.map((p) => `<li><img src="${retratos[`./dientes/${p.id}.webp`]}" alt="" width="640" height="720" loading="lazy"><h3>${p.nombre}</h3><p>${p.hace}</p><p class="cuando">${p.cuando}</p></li>`).join('');
+const retratos = import.meta.glob('./equipo/*.webp', { eager: true, query: '?url', import: 'default' });
+$('lista-equipo').innerHTML = profesionales.map((p) => `<li><div class="retrato"><img src="${retratos[`./equipo/${p.id}.webp`]}" alt="Retrato de ${p.nombre}" width="810" height="900" loading="lazy"></div><h3>${p.nombre}</h3><p>${p.hace}</p><p class="cuando">${p.cuando}</p></li>`).join('');
 $('servicio').innerHTML = servicios.map((s) => `<option value="${s.id}">${s.nombre} (${duracion(s.dura)}, ${precio(s).toLowerCase()})</option>`).join('');
+
+const ponerServicio = lista($('servicio'), (id) => { const s = servicio(id); return `<b>${s.nombre}</b><small>${duracion(s.dura)}, ${precio(s).toLowerCase()}</small>`; });
 
 const cerca = (dia, hoy) => (dia === hoy ? 'Hoy' : dia === sumar(hoy, 1) ? 'Mañana' : enPalabras(dia));
 const pintarPronto = () => {
@@ -49,6 +52,7 @@ function pintar(foco) {
   const ahora = ahoraMismo();
   const s = servicio(r.servicio);
   $('servicio').value = r.servicio;
+  ponerServicio();
   $('pro').innerHTML = [...(s.con.length > 1 ? [['', 'Quien esté libre']] : []), ...s.con.map((id) => [id, profesional(id).corto])].map(([id, t]) => `<label><input type="radio" name="pro" value="${id}" ${id === r.pro || s.con.length === 1 ? 'checked' : ''}><span>${t}</span></label>`).join('');
 
   const dias = Array.from({ length: POR_VISTA }, (_, i) => sumar(ahora.dia, r.desde + i));
